@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STCP · Jorge Nunes · MG: 12086 • Gestão Diária de Serviço</title>
+  <style>
+    :root {
+      --bg-body: #060d1b;
+      --bg-card: #0c172c;
+      --bg-card-2: #11213d;
+      --bg-input: #081121;
+      --border: #1e3357;
+      --text: #e8f0fe;
+      --text-muted: #8aa0c2;
+      --blue: #0ea5e9;
+      --blue-dark: #0284c7;
+      --stcp-blue: #0057b8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #0e2245 0%, var(--bg-body) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Cabeçalho */
+    header {
+      background: linear-gradient(135deg, #0b1a34 0%, #0d264f 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 84px;
+      height: 48px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+    }
+
+    .badge-mg {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cloud-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cloud-status {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(138, 160, 194, 0.14);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .cloud-status.ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.45); }
+    .cloud-status.syncing { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.45); }
+    .cloud-status.err { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239, 68, 68, 0.45); }
+
+    .month-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .month-picker input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    .clock {
+      text-align: right;
+      min-width: 104px;
+    }
+
+    .clock-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+    }
+
+    .clock-date {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-card-2);
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0057b8, #0284c7);
+      color: #fff;
+      border-color: #38bdf8;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: var(--blue);
+    }
+    .kpi-card.amber::before { background: var(--amber); }
+    .kpi-card.green::before { background: var(--green); }
+    .kpi-card.purple::before { background: var(--purple); }
+    .kpi-card.red::before { background: var(--red); }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-card.amber .kpi-value { color: #fbbf24; }
+    .kpi-card.green .kpi-value { color: #34d399; }
+    .kpi-card.purple .kpi-value { color: #a78bfa; }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 240px;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(30, 51, 87, 0.7);
+      font-size: 0.88rem;
+    }
+    .summary-row:last-of-type { border-bottom: none; }
+    .summary-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .text-green { color: #34d399; }
+    .text-red { color: #f87171; }
+    .text-amber { color: #fbbf24; }
+    .text-blue { color: #38bdf8; }
+
+    /* Botões */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0057b8, #0284c7);
+      border-color: #38bdf8;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .btn-secondary {
+      background: var(--bg-card-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #182d52; }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #b45309, #d97706);
+      border-color: #fbbf24;
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.35); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* Formulário */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+    }
+    .input-with-btn input { flex: 1; }
+
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .part-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .part-box h4 {
+      font-size: 0.8rem;
+      color: #38bdf8;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .part-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .part-times {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .part-box input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 8px;
+      color: #fff;
+      font-size: 0.82rem;
+      color-scheme: dark;
+    }
+
+    /* Tabelas */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(30, 51, 87, 0.7);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      background: rgba(8, 17, 33, 0.7);
+    }
+
+    tr:hover td { background: rgba(17, 33, 61, 0.45); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-alert { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); }
+    .badge-line { background: rgba(14, 165, 233, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .badge-sit { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 17, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 780px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-sm { max-width: 520px; }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0d264f;
+      border: 1px solid #38bdf8;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      opacity: 0;
+      z-index: 2000;
+      pointer-events: none;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .payslip-total {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      header, nav, .btn-row, .tabs, .cloud-bar, .modal-backdrop, .toast { display: none !important; }
+      .card { border: 1px solid #ccc; box-shadow: none; background: #fff; color: #000; }
+      .tab-panel { display: none !important; }
+      #tab-folha { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Cabeçalho -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon"><img src="3285.jpeg" alt="STCP 3285"></div>
+        <div>
+          <h1>
+            STCP · Jorge Nunes · MG: 12086
+          </h1>
+          <p>Motorista TRC — UON · Gestão Diária de Serviço</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="cloud-bar">
+          <span id="cloudStatus" class="cloud-status">⚙️ Configurar Cloud</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCloudSync" title="Configurar Cloud Sync">☁️ Cloud Sync</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnQuickSync" title="Sincronizar agora">↻ Sincronizar</button>
+        </div>
+
+        <label class="month-picker" for="monthSelect">
+          <span>Mês:</span>
+          <input type="month" id="monthSelect" value="2027-01">
+        </label>
+
+        <div class="clock">
+          <div class="clock-time" id="clockTime">00:00:00</div>
+          <div class="clock-date" id="clockDate">--/--/----</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navegação -->
+    <nav class="tabs" aria-label="Secções da aplicação">
+      <button type="button" class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+      <button type="button" class="tab-btn" data-tab="registo">📝 Registo Diário</button>
+      <button type="button" class="tab-btn" data-tab="historico">🕒 Histórico (Dados &amp; Horas)</button>
+      <button type="button" class="tab-btn" data-tab="folha">💶 Folha de Ponto</button>
+      <button type="button" class="tab-btn" data-tab="ferias">🏖️ Férias &amp; Senhas</button>
+    </nav>
+
+    <!-- 1. DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top"><span>Dias Trabalhados</span><span>📅</span></div>
+          <div class="kpi-value" id="kpiDias">0</div>
+          <div class="kpi-sub" id="kpiDiasSub">0 folgas / 0 férias</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-top"><span>Horas Totais</span><span>⏱️</span></div>
+          <div class="kpi-value" id="kpiHoras">00:00</div>
+          <div class="kpi-sub" id="kpiNoturnas">Noturnas: 00:00</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-top"><span>Extras (50%+100%)</span><span>⚡</span></div>
+          <div class="kpi-value" id="kpiExtras">00:00</div>
+          <div class="kpi-sub" id="kpiExtrasSub">50%: 00:00 | 100%: 00:00</div>
+        </div>
+        <div class="kpi-card" id="kpiDescansoCard">
+          <div class="kpi-top"><span>Descanso Médio</span><span>🛏️</span></div>
+          <div class="kpi-value" id="kpiDescanso">--:--</div>
+          <div class="kpi-sub" id="kpiDescansoSub">0 alerta(s) (&lt;11h)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>Saldo Férias 2027</span><span>🏖️</span></div>
+          <div class="kpi-value" id="kpiFerias">22 d</div>
+          <div class="kpi-sub" id="kpiFeriasSub">0 dias gozados</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-top"><span>Líquido Estimado</span><span>💶</span></div>
+          <div class="kpi-value" id="kpiLiquido">0,00 €</div>
+          <div class="kpi-sub" id="kpiBruto">Bruto: 0,00 €</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-title">Horas Trabalhadas por Dia</div>
+          <div class="card-subtitle">Distribuição do mês selecionado (linha tracejada = 07:30 carga diária)</div>
+          <div class="canvas-wrap">
+            <canvas id="hoursChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Resumo Operacional</div>
+          <div class="card-subtitle">Indicadores do mês selecionado</div>
+          <div class="summary-row">
+            <span>Subsídio de Refeição</span>
+            <span class="summary-val" id="sumRefeicao">0,00 €</span>
+          </div>
+          <div class="summary-row">
+            <span>Acréscimo Noturno (25%)</span>
+            <span class="summary-val" id="sumNoturno">0,00 €</span>
+          </div>
+          <div class="summary-row">
+            <span>Dif. Detalhe + Transp. + Med.</span>
+            <span class="summary-val" id="sumOutros">0,00 €</span>
+          </div>
+          <div class="summary-row">
+            <span>Descontos (SS + IRS)</span>
+            <span class="summary-val text-red" id="sumDescontos">-0,00 €</span>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnDashNovo">+ Novo Registo</button>
+            <button type="button" class="btn btn-secondary" id="btnDashCsv">Exportar CSV</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. REGISTO DIÁRIO -->
+    <section id="tab-registo" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <div>
+            <div class="card-title" id="formTitle">Registo Diário de Serviço</div>
+            <div class="card-subtitle" style="margin-bottom:0;">Suporta até 4 partes de serviço. Preencha o N.º de Serviço e clique em ⚡ para autopreencher do Grupo N4.</div>
+          </div>
+          <button type="button" class="btn btn-amber btn-sm" id="btnOpenTurnos">📋 Consultar Turnos N4</button>
+        </div>
+
+        <form id="serviceForm">
+          <input type="hidden" id="editId" value="">
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="fData">Data *</label>
+              <input type="date" id="fData" required value="2027-01-07">
+            </div>
+            <div class="field">
+              <label for="fDiaSemana">Dia da Semana</label>
+              <input type="text" id="fDiaSemana" readonly placeholder="Automático" style="opacity:0.85; font-weight:700; color:#38bdf8;">
+            </div>
+            <div class="field">
+              <label for="fDescricao">Descrição</label>
+              <select id="fDescricao">
+                <option value="Trabalho">Trabalho</option>
+                <option value="Dia Livre">Dia Livre</option>
+                <option value="Feriado">Feriado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fSituacao">Tipo de Serviço *</label>
+              <select id="fSituacao">
+                <option value="Trabalho">Trabalho</option>
+                <option value="Rendes">Rendes</option>
+                <option value="Aviso 56">Aviso 56</option>
+                <option value="Baixa">Baixa</option>
+                <option value="Cláusula 37/17">Cláusula 37/17</option>
+                <option value="Descanso">Descanso</option>
+                <option value="Dispensa de Feriado">Dispensa de Feriado</option>
+                <option value="Dispensa DDH">Dispensa DDH</option>
+                <option value="Aniversário">Aniversário</option>
+                <option value="Falta">Falta</option>
+                <option value="Férias">Férias</option>
+                <option value="Férias Ano Anterior">Férias Ano Anterior</option>
+                <option value="Férias Ordenação">Férias Ordenação</option>
+                <option value="Folga">Folga</option>
+                <option value="Fora de Regras">Fora de Regras</option>
+                <option value="Formação">Formação</option>
+                <option value="Greve">Greve</option>
+                <option value="Greve Geral">Greve Geral</option>
+                <option value="Médico de Trabalho">Médico de Trabalho</option>
+                <option value="Noturno">Noturno</option>
+                <option value="Ordens">Ordens</option>
+                <option value="Ordens Tarde">Ordens Tarde</option>
+                <option value="Reservado / TP">Reservado / TP</option>
+                <option value="Serviço Ocasional">Serviço Ocasional</option>
+                <option value="Serviço Regular">Serviço Regular</option>
+                <option value="Sim">Sim</option>
+                <option value="Tolerância de Ponto">Tolerância de Ponto</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fTipoHorario">Tipo de Horário</label>
+              <select id="fTipoHorario">
+                <option value="Dias Úteis">Dias Úteis (V1.6)</option>
+                <option value="Sábado">Sábado (V2.5)</option>
+                <option value="Domingo">Domingo (V3.5)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fServico">N.º de Serviço (Grupo N4)</label>
+              <div class="input-with-btn">
+                <input type="text" id="fServico" placeholder="Ex: 7001">
+                <button type="button" class="btn btn-primary btn-sm" id="btnAutoFill" title="Autopreencher pelo Grupo N4">⚡</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fLocalInicio">Local Início Geral</label>
+              <input type="text" id="fLocalInicio" list="locaisRendicaoList" placeholder="Escolha ou escreva...">
+            </div>
+            <div class="field">
+              <label for="fLocalFim">Local Fim Geral</label>
+              <input type="text" id="fLocalFim" list="locaisRendicaoList" placeholder="Escolha ou escreva...">
+            </div>
+          </div>
+
+          <datalist id="locaisRendicaoList">
+            <option value="Alfândega">
+            <option value="Aliados">
+            <option value="Batalha">
+            <option value="Bolhão">
+            <option value="Bolhão Firmeza">
+            <option value="Bolhão Mercado">
+            <option value="Bolhão Metro">
+            <option value="Bom Sucesso">
+            <option value="Campo 24 de Agosto">
+            <option value="Casa da Música">
+            <option value="Cordoaria">
+            <option value="ER-Asprela">
+            <option value="ER-Francos">
+            <option value="ER-Via Norte">
+            <option value="Marquês">
+            <option value="Marquês Constituição">
+            <option value="Matosinhos Mercado">
+            <option value="Matosinhos Praia">
+            <option value="Praça da Liberdade">
+            <option value="Praça do Império">
+            <option value="Praça Dom João I">
+            <option value="São Bento">
+            <option value="São João">
+            <option value="São Roque">
+            <option value="Trindade">
+            <option value="ERN">
+            <option value="BOLM">
+            <option value="BOLH">
+          </datalist>
+
+          <div style="font-size:0.78rem; font-weight:700; color:#38bdf8; text-transform:uppercase; margin-top:6px;">
+            Partes de Serviço (até 4 partes)
+          </div>
+          <div class="parts-grid">
+            <div class="part-box">
+              <h4><span>1.ª Parte</span><span>Linha / Turno / Frota</span></h4>
+              <div class="part-row">
+                <input type="text" id="p1Linha" placeholder="Linha">
+                <input type="text" id="p1Turno" placeholder="Turno">
+                <input type="text" id="p1Frota" placeholder="Frota">
+              </div>
+              <div class="part-times" style="margin-bottom:6px;">
+                <input type="time" id="p1Ini" title="Início 1.ª Parte">
+                <input type="time" id="p1Fim" title="Fim 1.ª Parte">
+              </div>
+              <div class="part-times">
+                <input type="text" id="p1LocalIni" list="locaisRendicaoList" placeholder="Local Início">
+                <input type="text" id="p1LocalFim" list="locaisRendicaoList" placeholder="Local Fim">
+              </div>
+            </div>
+            <div class="part-box">
+              <h4><span>2.ª Parte</span><span>Linha / Turno / Frota</span></h4>
+              <div class="part-row">
+                <input type="text" id="p2Linha" placeholder="Linha">
+                <input type="text" id="p2Turno" placeholder="Turno">
+                <input type="text" id="p2Frota" placeholder="Frota">
+              </div>
+              <div class="part-times" style="margin-bottom:6px;">
+                <input type="time" id="p2Ini" title="Início 2.ª Parte">
+                <input type="time" id="p2Fim" title="Fim 2.ª Parte">
+              </div>
+              <div class="part-times">
+                <input type="text" id="p2LocalIni" list="locaisRendicaoList" placeholder="Local Início">
+                <input type="text" id="p2LocalFim" list="locaisRendicaoList" placeholder="Local Fim">
+              </div>
+            </div>
+            <div class="part-box">
+              <h4><span>3.ª Parte</span><span>Linha / Turno / Frota</span></h4>
+              <div class="part-row">
+                <input type="text" id="p3Linha" placeholder="Linha">
+                <input type="text" id="p3Turno" placeholder="Turno">
+                <input type="text" id="p3Frota" placeholder="Frota">
+              </div>
+              <div class="part-times" style="margin-bottom:6px;">
+                <input type="time" id="p3Ini" title="Início 3.ª Parte">
+                <input type="time" id="p3Fim" title="Fim 3.ª Parte">
+              </div>
+              <div class="part-times">
+                <input type="text" id="p3LocalIni" list="locaisRendicaoList" placeholder="Local Início">
+                <input type="text" id="p3LocalFim" list="locaisRendicaoList" placeholder="Local Fim">
+              </div>
+            </div>
+            <div class="part-box">
+              <h4><span>4.ª Parte</span><span>Linha / Turno / Frota</span></h4>
+              <div class="part-row">
+                <input type="text" id="p4Linha" placeholder="Linha">
+                <input type="text" id="p4Turno" placeholder="Turno">
+                <input type="text" id="p4Frota" placeholder="Frota">
+              </div>
+              <div class="part-times" style="margin-bottom:6px;">
+                <input type="time" id="p4Ini" title="Início 4.ª Parte">
+                <input type="time" id="p4Fim" title="Fim 4.ª Parte">
+              </div>
+              <div class="part-times">
+                <input type="text" id="p4LocalIni" list="locaisRendicaoList" placeholder="Local Início">
+                <input type="text" id="p4LocalFim" list="locaisRendicaoList" placeholder="Local Fim">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="fHorasTrab">Horas Trabalhadas (Auto)</label>
+              <input type="text" id="fHorasTrab" readonly value="00:00" style="color:#34d399; font-weight:700;">
+            </div>
+            <div class="field">
+              <label for="fCargaHoraria">Carga Horária</label>
+              <input type="time" id="fCargaHoraria" value="07:30">
+            </div>
+            <div class="field">
+              <label for="fHorarioEscala">Horário Escala (V1.6)</label>
+              <input type="time" id="fHorarioEscala" value="00:00">
+            </div>
+            <div class="field">
+              <label for="fNoturnas">Horas Noturnas</label>
+              <input type="time" id="fNoturnas" value="00:00">
+            </div>
+            <div class="field">
+              <label for="fExtras50">Extras 50%</label>
+              <input type="time" id="fExtras50" value="00:00">
+            </div>
+            <div class="field">
+              <label for="fExtras100">Extras 100%</label>
+              <input type="time" id="fExtras100" value="00:00">
+            </div>
+            <div class="field">
+              <label for="fHorasGreve">Horas Greve</label>
+              <input type="time" id="fHorasGreve" value="00:00">
+            </div>
+            <div class="field">
+              <label for="fHorasDescanso">Horas Descanso</label>
+              <input type="time" id="fHorasDescanso" value="00:00">
+            </div>
+            <div class="field">
+              <label for="fDifDetalhe">Dif. Detalhe (€)</label>
+              <input type="number" step="0.01" id="fDifDetalhe" value="0">
+            </div>
+            <div class="field">
+              <label for="fTranspExtra">Transp. Extra (€)</label>
+              <input type="number" step="0.01" id="fTranspExtra" value="0">
+            </div>
+            <div class="field">
+              <label for="fMedicamentos">Medicamentos (€)</label>
+              <input type="number" step="0.01" id="fMedicamentos" value="0">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fObs">Observações</label>
+            <textarea id="fObs" rows="2" placeholder="Notas sobre o serviço, trocas de viatura, atrasos..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">💾 Guardar Registo</button>
+            <button type="button" class="btn btn-secondary" id="btnLimparForm">🧹 Limpar Formulário</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. HISTÓRICO -->
+    <section id="tab-historico" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <div>
+            <div class="card-title">Histórico de Serviço (Dados &amp; Horas)</div>
+            <div class="card-subtitle" style="margin-bottom:0;">Registos do mês selecionado com cálculo automático de extras e descanso.</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input type="text" id="histSearch" placeholder="Pesquisar serviço, linha, frota..." style="background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:7px 10px; color:#fff; font-size:0.84rem; min-width:210px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnHistCsv">⬇️ Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Situação</th>
+                <th>Serviço</th>
+                <th>Linha / Turno</th>
+                <th>Horários</th>
+                <th>Total</th>
+                <th>Descanso</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="historicoBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FOLHA DE PONTO -->
+    <section id="tab-folha" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div>
+            <div class="card-title">Folha de Ponto · Estimativa Salarial STCP</div>
+            <div class="card-subtitle" style="margin-bottom:0;">Jorge Nunes (MG: 12086) · Motorista TRC — UON</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPrintFolha">🖨️ Imprimir</button>
+        </div>
+
+        <details style="margin: 12px 0 18px; background: rgba(15,23,42,0.55); border: 1px solid rgba(148,163,184,0.2); border-radius: 10px; padding: 10px 14px;">
+          <summary style="cursor: pointer; font-weight: 600; color: #93c5fd;">⚙️ Editar Valores Salariais</summary>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px;">
+            <label style="font-size: 12px; color: #cbd5e1;">Vencimento Base (€)
+              <input type="number" step="0.01" id="cfgBase" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+            </label>
+            <label style="font-size: 12px; color: #cbd5e1;">Complemento Salarial (€)
+              <input type="number" step="0.01" id="cfgComp" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+            </label>
+            <label style="font-size: 12px; color: #cbd5e1;">Agente Único (€)
+              <input type="number" step="0.01" id="cfgAgente" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+            </label>
+            <label style="font-size: 12px; color: #cbd5e1;">Diuturnidade (€)
+              <input type="number" step="0.01" id="cfgDiut" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+            </label>
+            <label style="font-size: 12px; color: #cbd5e1;">Prémios (€)
+              <input type="number" step="0.01" id="cfgPremios" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+            </label>
+            <label style="font-size: 12px; color: #cbd5e1;">Abono para Falhas (€)
+              <input type="number" step="0.01" id="cfgAbonoFalhas" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+            </label>
+            <label style="font-size: 12px; color: #cbd5e1;">Sub. Refeição / dia (€)
+              <input type="number" step="0.01" id="cfgRefeicao" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+            </label>
+            <label style="font-size: 12px; color: #cbd5e1;">Seg. Social (%)
+              <input type="number" step="0.1" id="cfgSS" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+            </label>
+            <label style="font-size: 12px; color: #cbd5e1;">IRS Estimado (%)
+              <input type="number" step="0.01" id="cfgIRS" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+            </label>
+          </div>
+          <button type="button" id="btnSaveSalario" style="margin-top: 12px; padding: 8px 14px; border: none; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer;">💾 Guardar Valores</button>
+        </details>
+
+        <div class="summary-row"><span>Vencimento Base</span><span class="summary-val" id="fpBase">1004,34 €</span></div>
+        <div class="summary-row"><span>Complemento Salarial</span><span class="summary-val" id="fpComp">17,50 €</span></div>
+        <div class="summary-row"><span>Agente Único</span><span class="summary-val" id="fpAgente">286,15 €</span></div>
+        <div class="summary-row"><span>Diuturnidade</span><span class="summary-val" id="fpDiut">78,75 €</span></div>
+        <div class="summary-row"><span>Prémios</span><span class="summary-val" id="fpPremios">0,00 €</span></div>
+        <div class="summary-row"><span>Abono para Falhas</span><span class="summary-val" id="fpAbonoFalhas">0,00 €</span></div>
+        <div class="summary-row"><span>Diferença Detalhe</span><span class="summary-val" id="fpDif">0,00 €</span></div>
+        <div class="summary-row"><span>Transporte Extra</span><span class="summary-val" id="fpTransp">0,00 €</span></div>
+        <div class="summary-row"><span>Medicamentos</span><span class="summary-val" id="fpMed">0,00 €</span></div>
+        <div class="summary-row"><span>Subsídio de Refeição (<span id="fpDiasRef">0</span> dias × <span id="fpRefDia">10,75</span> €)</span><span class="summary-val" id="fpRef">0,00 €</span></div>
+        <div class="summary-row"><span>Horas Extras 50% (<span id="fpH50">00:00</span>)</span><span class="summary-val text-amber" id="fpV50">0,00 €</span></div>
+        <div class="summary-row"><span>Horas Extras 100% (<span id="fpH100">00:00</span>)</span><span class="summary-val text-amber" id="fpV100">0,00 €</span></div>
+        <div class="summary-row"><span>Acréscimo Noturno 25% (<span id="fpHNot">00:00</span>)</span><span class="summary-val text-blue" id="fpVNot">0,00 €</span></div>
+
+        <div class="summary-row" style="border-top:1px solid var(--border); margin-top:6px; padding-top:12px;">
+          <strong>TOTAL BRUTO</strong>
+          <strong class="summary-val text-blue" id="fpBruto">0,00 €</strong>
+        </div>
+        <div class="summary-row"><span>Segurança Social (<span id="fpTaxaSS">11,0</span>%)</span><span class="summary-val text-red" id="fpSS">-0,00 €</span></div>
+        <div class="summary-row"><span>IRS Estimado (<span id="fpTaxaIRS">9,85</span>%)</span><span class="summary-val text-red" id="fpIRS">-0,00 €</span></div>
+
+        <div class="payslip-total">
+          <span>TOTAL LÍQUIDO ESTIMADO</span>
+          <span class="text-green" id="fpLiquido">0,00 €</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FÉRIAS & SENHAS -->
+    <section id="tab-ferias" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top"><span>Férias Vencidas 2027</span><span>📅</span></div>
+          <div class="kpi-value">22 dias</div>
+          <div class="kpi-sub">Direito anual</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-top"><span>Dias Gozados (Registos)</span><span>✈️</span></div>
+          <div class="kpi-value" id="feriasGozados">0 dias</div>
+          <div class="kpi-sub">Contados na situação "Férias"</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-top"><span>Saldo Disponível</span><span>✅</span></div>
+          <div class="kpi-value" id="feriasSaldo">22 dias</div>
+          <div class="kpi-sub">Por gozar em 2027</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Controlo de Senhas / Maços de Bordo</div>
+        <div class="card-subtitle">Registe compras, vendas, devoluções ou entregas a colegas.</div>
+
+        <form id="senhasForm" class="form-grid" style="align-items:end;">
+          <div class="field">
+            <label for="sData">Data</label>
+            <input type="date" id="sData" value="2027-01-07" required>
+          </div>
+          <div class="field">
+            <label for="sTipo">Tipo</label>
+            <select id="sTipo">
+              <option value="Compra">Compra (Empresa)</option>
+              <option value="Venda">Venda a Passageiros</option>
+              <option value="Colega">Entrega a Colega</option>
+              <option value="Devolução">Devolução</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sIni">N.º Inicial</label>
+            <input type="text" id="sIni" placeholder="Ex: PC 001">
+          </div>
+          <div class="field">
+            <label for="sFim">N.º Final</label>
+            <input type="text" id="sFim" placeholder="Ex: PC 020">
+          </div>
+          <div class="field">
+            <label for="sQtd">Quantidade</label>
+            <input type="number" id="sQtd" value="20" min="1">
+          </div>
+          <div class="field">
+            <label for="sColega">Colega (MG)</label>
+            <input type="text" id="sColega" placeholder="Opcional">
+          </div>
+          <div class="field">
+            <label for="sValor">Valor (€)</label>
+            <input type="number" step="0.01" id="sValor" value="50">
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-primary" style="width:100%;">+ Adicionar</button>
+          </div>
+        </form>
+
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>N.º Inicial</th>
+                <th>N.º Final</th>
+                <th>Qtd</th>
+                <th>Colega</th>
+                <th>Valor</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="senhasBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Cloud Sync -->
+  <div id="cloudModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 id="cloudModalTitle" style="font-size:1rem; color:#fff;">☁️ Configuração Cloud Sync</h3>
+          <p style="font-size:0.75rem; color:var(--text-muted);">Sincronize os seus registos entre o PC e o telemóvel via API REST / Webhook.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseCloud">✖</button>
+      </div>
+      <div class="modal-body">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="cloudUrlInput">URL da API REST / Google Apps Script Webhook</label>
+          <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:14px;">
+          O URL fica guardado localmente no aparelho (<code>stcp_cloud_url</code>). Ao abrir a app faz <strong>GET</strong> para carregar <code>{ registos: [...] }</code>; ao guardar, editar ou apagar faz <strong>POST</strong> com <code>text/plain;charset=utf-8</code>.
+        </p>
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="btn btn-green" id="btnSaveCloud">💾 Guardar e Sincronizar</button>
+          <button type="button" class="btn btn-danger" id="btnClearCloud">Remover URL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Consultar Turnos N4 -->
+  <div id="turnosModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle" style="font-size:1rem; color:#fff;">📋 Turnos STCP · Grupo N4 (401-700-701-702-800)</h3>
+          <p style="font-size:0.75rem; color:var(--text-muted);">Escolha o tipo de horário e clique num turno para preencher o Registo Diário.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseModal">✖ Fechar</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="modalTipoHorario">Tipo de Horário</label>
+            <select id="modalTipoHorario">
+              <option value="Dias Úteis">Dias Úteis (V1.6)</option>
+              <option value="Sábado">Sábado (V2.5)</option>
+              <option value="Domingo">Domingo (V3.5)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="searchTurno">Pesquisar por N.º de Serviço ou Linha</label>
+            <input type="text" id="searchTurno" placeholder="Ex: 7001, 401, 701, 800...">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:560px;">
+            <thead>
+              <tr>
+                <th>Serviço</th>
+                <th>1.ª Etapa</th>
+                <th>2.ª Etapa</th>
+                <th>Duração</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="turnosListBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* Base de turnos do Grupo N4 (401-700-701-702-800) */
+      const TURNOS_N4_DB = {
+        "Dias Úteis": {
+          "7001": { localIni: "BOLM", localFim: "ERN", total: "07:47", parts: [{ linha: "700", turno: "1", ini: "12:26", fim: "16:43" }, { linha: "401", turno: "4", ini: "18:08", fim: "21:38" }] },
+          "7002": { localIni: "BOLM", localFim: "ERN", total: "06:07", parts: [{ linha: "700", turno: "6", ini: "14:48", fim: "20:55" }] },
+          "7003": { localIni: "BOLM", localFim: "ERN", total: "06:16", parts: [{ linha: "700", turno: "6", ini: "12:41", fim: "14:48" }, { linha: "701", turno: "2", ini: "15:55", fim: "20:04" }] },
+          "4104": { localIni: "BOLM", localFim: "ERN", total: "07:00", parts: [{ linha: "401", turno: "2", ini: "12:25", fim: "19:25" }] },
+          "7105": { localIni: "BOLH", localFim: "ERN", total: "06:51", parts: [{ linha: "701", turno: "5", ini: "12:36", fim: "14:40" }, { linha: "401", turno: "5", ini: "15:50", fim: "19:27" }] },
+          "4106": { localIni: "ERN", localFim: "BOLM", total: "06:11", parts: [{ linha: "401", turno: "4", ini: "06:43", fim: "12:54" }] },
+          "7007": { localIni: "ERN", localFim: "BOLM", total: "06:39", parts: [{ linha: "700", turno: "5", ini: "06:38", fim: "13:17" }] },
+          "7008": { localIni: "ERN", localFim: "BOLM", total: "05:53", parts: [{ linha: "700", turno: "3", ini: "05:40", fim: "11:33" }] },
+          "4109": { localIni: "ERN", localFim: "BOLM", total: "05:47", parts: [{ linha: "401", turno: "3", ini: "05:35", fim: "11:22" }] },
+          "4110": { localIni: "BOLM", localFim: "ERN", total: "07:14", parts: [{ linha: "401", turno: "1", ini: "13:15", fim: "17:14" }, { linha: "700", turno: "4", ini: "18:32", fim: "21:47" }] },
+          "7111": { localIni: "BOLH", localFim: "ERN", total: "05:35", parts: [{ linha: "701", turno: "3", ini: "15:11", fim: "20:46" }] },
+          "7012": { localIni: "BOLM", localFim: "ERN", total: "06:18", parts: [{ linha: "700", turno: "2", ini: "12:05", fim: "14:16" }, { linha: "701", turno: "10", ini: "16:18", fim: "19:55" }] },
+          "8013": { localIni: "BOLM", localFim: "ERN", total: "07:26", parts: [{ linha: "800", turno: "7", ini: "12:41", fim: "14:21" }, { linha: "702", turno: "8", ini: "15:40", fim: "20:07" }] },
+          "7014": { localIni: "BOLM", localFim: "ERN", total: "06:15", parts: [{ linha: "700", turno: "3", ini: "13:35", fim: "19:50" }] },
+          "7015": { localIni: "BOLM", localFim: "ERN", total: "06:01", parts: [{ linha: "700", turno: "5", ini: "13:17", fim: "19:18" }] },
+          "4116": { localIni: "ERN", localFim: "BOLM", total: "06:02", parts: [{ linha: "401", turno: "1", ini: "07:13", fim: "13:15" }] },
+          "7017": { localIni: "ERN", localFim: "BOLM", total: "05:43", parts: [{ linha: "700", turno: "6", ini: "06:58", fim: "12:41" }] },
+          "8018": { localIni: "ERN", localFim: "BOLH", total: "07:12", parts: [{ linha: "800", turno: "8", ini: "05:33", fim: "10:04" }, { linha: "702", turno: "1", ini: "11:09", fim: "12:45" }] },
+          "7019": { localIni: "ERN", localFim: "BOLM", total: "05:40", parts: [{ linha: "700", turno: "10", ini: "05:20", fim: "11:00" }] },
+          "7120": { localIni: "BOLH", localFim: "ERN", total: "07:07", parts: [{ linha: "701", turno: "3", ini: "12:58", fim: "15:11" }, { linha: "700", turno: "1", ini: "16:43", fim: "21:37" }] },
+          "7121": { localIni: "ERN", localFim: "ERN", total: "06:55", parts: [{ linha: "701", turno: "8", ini: "14:05", fim: "21:00" }] },
+          "7222": { localIni: "BOLH", localFim: "ERN", total: "07:21", parts: [{ linha: "702", turno: "5", ini: "12:25", fim: "14:08" }, { linha: "701", turno: "9", ini: "15:35", fim: "19:46" }] },
+          "7123": { localIni: "BOLH", localFim: "ERN", total: "06:46", parts: [{ linha: "701", turno: "1", ini: "13:16", fim: "20:02" }] },
+          "7024": { localIni: "BOLM", localFim: "ERN", total: "07:13", parts: [{ linha: "700", turno: "1", ini: "10:21", fim: "12:26" }, { linha: "702", turno: "7", ini: "14:20", fim: "18:58" }] },
+          "4125": { localIni: "BOLM", localFim: "BOLM", total: "05:14", parts: [{ linha: "401", turno: "4", ini: "12:54", fim: "18:08" }] },
+          "7026": { localIni: "ERN", localFim: "BOLM", total: "05:40", parts: [{ linha: "700", turno: "2", ini: "06:25", fim: "12:05" }] },
+          "8027": { localIni: "ERN", localFim: "BOLM", total: "06:03", parts: [{ linha: "800", turno: "4", ini: "06:01", fim: "12:04" }] },
+          "7128": { localIni: "ERN", localFim: "BOLH", total: "06:21", parts: [{ linha: "701", turno: "2", ini: "05:35", fim: "11:56" }] },
+          "7029": { localIni: "ERN", localFim: "BOLM", total: "05:31", parts: [{ linha: "700", turno: "1", ini: "04:50", fim: "10:21" }] }
+        },
+        "Sábado": {
+          "4101": { localIni: "BOLM", localFim: "ERN", total: "07:04", parts: [{ linha: "401", turno: "3", ini: "13:05", fim: "16:42" }, { linha: "700", turno: "3", ini: "18:11", fim: "21:38" }] },
+          "7004": { localIni: "BOLM", localFim: "ERN", total: "06:24", parts: [{ linha: "700", turno: "1", ini: "12:46", fim: "19:10" }] },
+          "4106": { localIni: "ERN", localFim: "BOLM", total: "06:15", parts: [{ linha: "401", turno: "3", ini: "06:50", fim: "13:05" }] },
+          "7008": { localIni: "ERN", localFim: "BOLM", total: "05:31", parts: [{ linha: "700", turno: "2", ini: "05:50", fim: "11:21" }] },
+          "4109": { localIni: "ERN", localFim: "BOLM", total: "06:00", parts: [{ linha: "401", turno: "2", ini: "05:35", fim: "11:35" }] },
+          "4110": { localIni: "BOLM", localFim: "ERN", total: "07:17", parts: [{ linha: "401", turno: "1", ini: "12:20", fim: "14:47" }, { linha: "701", turno: "4", ini: "16:36", fim: "21:26" }] },
+          "7014": { localIni: "BOLM", localFim: "BOLM", total: "06:06", parts: [{ linha: "700", turno: "2", ini: "11:21", fim: "17:27" }] },
+          "4115": { localIni: "BOLM", localFim: "BOLM", total: "05:58", parts: [{ linha: "401", turno: "2", ini: "11:35", fim: "17:33" }] },
+          "7117": { localIni: "ERN", localFim: "BOLH", total: "05:34", parts: [{ linha: "701", turno: "4", ini: "06:33", fim: "12:07" }] },
+          "8019": { localIni: "ERN", localFim: "BOLM", total: "05:50", parts: [{ linha: "800", turno: "1", ini: "05:10", fim: "11:00" }] },
+          "7020": { localIni: "BOLM", localFim: "ERN", total: "07:01", parts: [{ linha: "700", turno: "3", ini: "12:03", fim: "14:05" }, { linha: "800", turno: "1", ini: "16:01", fim: "21:00" }] },
+          "7122": { localIni: "BOLH", localFim: "ERN", total: "07:25", parts: [{ linha: "701", turno: "1", ini: "12:30", fim: "16:58" }, { linha: "701", turno: "2", ini: "17:42", fim: "19:55" }] },
+          "8050": { localIni: "BOLM", localFim: "ERN", total: "06:20", parts: [{ linha: "800", turno: "4", ini: "15:26", fim: "21:46" }] },
+          "8059": { localIni: "BOLM", localFim: "ERN", total: "07:18", parts: [{ linha: "800", turno: "4", ini: "12:07", fim: "15:26" }, { linha: "401", turno: "3", ini: "16:42", fim: "20:41" }] }
+        },
+        "Domingo": {
+          "7002": { localIni: "BOLH", localFim: "BOLH", total: "06:21", parts: [{ linha: "701", turno: "3", ini: "11:30", fim: "13:27" }, { linha: "702", turno: "3", ini: "15:15", fim: "19:39" }] },
+          "7103": { localIni: "ERN", localFim: "ERN", total: "07:01", parts: [{ linha: "702", turno: "3", ini: "12:27", fim: "15:15" }, { linha: "701", turno: "1", ini: "16:02", fim: "19:28" }] },
+          "7204": { localIni: "ERN", localFim: "BOLM", total: "05:01", parts: [{ linha: "800", turno: "4", ini: "13:23", fim: "16:19" }, { linha: "401", turno: "1", ini: "17:09", fim: "18:24" }] },
+          "7007": { localIni: "ERN", localFim: "BOLH", total: "05:50", parts: [{ linha: "701", turno: "3", ini: "05:40", fim: "11:30" }] },
+          "4109": { localIni: "ERN", localFim: "BOLM", total: "05:47", parts: [{ linha: "401", turno: "1", ini: "05:35", fim: "11:22" }] },
+          "7014": { localIni: "BOLM", localFim: "ERN", total: "07:25", parts: [{ linha: "800", turno: "1", ini: "11:18", fim: "15:55" }, { linha: "800", turno: "2", ini: "16:53", fim: "18:43" }] },
+          "7015": { localIni: "BOLM", localFim: "BOLM", total: "05:57", parts: [{ linha: "700", turno: "1", ini: "11:03", fim: "17:00" }] },
+          "4116": { localIni: "ERN", localFim: "BOLM", total: "06:10", parts: [{ linha: "401", turno: "2", ini: "07:00", fim: "13:10" }] },
+          "8018": { localIni: "ERN", localFim: "BOLH", total: "05:35", parts: [{ linha: "701", turno: "2", ini: "05:10", fim: "10:45" }] },
+          "7120": { localIni: "ERN", localFim: "ERN", total: "06:44", parts: [{ linha: "701", turno: "4", ini: "13:00", fim: "16:39" }, { linha: "401", turno: "1", ini: "18:24", fim: "21:29" }] },
+          "7222": { localIni: "BOLH", localFim: "ERN", total: "06:22", parts: [{ linha: "701", turno: "3", ini: "13:27", fim: "19:49" }] },
+          "8050": { localIni: "BOLM", localFim: "ERN", total: "06:13", parts: [{ linha: "800", turno: "3", ini: "15:30", fim: "21:43" }] },
+          "7076": { localIni: "ERN", localFim: "BOLM", total: "06:13", parts: [{ linha: "700", turno: "1", ini: "04:50", fim: "11:03" }] }
+        }
+      };
+
+      const STORAGE_RECORDS = "stcp_jorge_12086_records_v4";
+      const STORAGE_SENHAS = "stcp_jorge_12086_senhas_v4";
+      const STORAGE_CLOUD_URL = "stcp_cloud_url";
+      const CARGA_DIARIA_MIN = 450; // 07:30
+
+      const SALARIO_DEFAULT = {
+        base: 1004.34,
+        complemento: 17.50,
+        agenteUnico: 286.15,
+        diuturnidade: 78.75,
+        premios: 0,
+        abonoFalhas: 0,
+        subRefeicaoDia: 10.75,
+        taxaSS: 0.11,
+        taxaIRS: 0.0985
+      };
+
+      const SALARIO = (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem("stcp_salario") || "{}");
+          const s = { ...SALARIO_DEFAULT, ...saved };
+          s.valorHora = s.base / 173;
+          return s;
+        } catch {
+          return { ...SALARIO_DEFAULT, valorHora: SALARIO_DEFAULT.base / 173 };
+        }
+      })();
+
+      const DEFAULT_RECORDS = [
+        {
+          id: "ex-1", data: "2027-01-02", situacao: "Trabalho", tipoHorario: "Sábado",
+          servico: "4101", localInicio: "BOLM", localFim: "ERN",
+          parts: [
+            { linha: "401", turno: "3", frota: "3285", ini: "13:05", fim: "16:42" },
+            { linha: "700", turno: "3", frota: "3285", ini: "18:11", fim: "21:38" }
+          ],
+          noturnas: "01:30", extras50: "00:00", extras100: "00:00",
+          difDetalhe: 2.5, transpExtra: 0, medicamentos: 0, obs: "Viatura elétrica 3285"
+        },
+        {
+          id: "ex-2", data: "2027-01-03", situacao: "Trabalho", tipoHorario: "Domingo",
+          servico: "7007", localInicio: "ERN", localFim: "BOLH",
+          parts: [
+            { linha: "701", turno: "3", frota: "3312", ini: "05:40", fim: "11:30" }
+          ],
+          noturnas: "00:20", extras50: "00:00", extras100: "00:00",
+          difDetalhe: 0, transpExtra: 0, medicamentos: 0, obs: "Turno manhã"
+        },
+        {
+          id: "ex-3", data: "2027-01-04", situacao: "Folga", tipoHorario: "Dias Úteis",
+          servico: "", localInicio: "", localFim: "", parts: [],
+          noturnas: "00:00", extras50: "00:00", extras100: "00:00",
+          difDetalhe: 0, transpExtra: 0, medicamentos: 0, obs: "Folga semanal"
+        },
+        {
+          id: "ex-4", data: "2027-01-05", situacao: "Trabalho", tipoHorario: "Dias Úteis",
+          servico: "4110", localInicio: "BOLM", localFim: "ERN",
+          parts: [
+            { linha: "401", turno: "1", frota: "3416", ini: "13:15", fim: "17:14" },
+            { linha: "700", turno: "4", frota: "3416", ini: "18:32", fim: "22:47" }
+          ],
+          noturnas: "02:40", extras50: "00:44", extras100: "00:00",
+          difDetalhe: 4.0, transpExtra: 0, medicamentos: 0, obs: "Atraso trânsito Boavista"
+        }
+      ];
+
+      let records = [];
+      let senhas = [];
+
+      /* Utilitários de armazenamento seguro */
+      function getStorageItem(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw !== null ? raw : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function setStorageItem(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          // Ignora erros de quota ou modo privado
+        }
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = getStorageItem(key, "");
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, data) {
+        try {
+          setStorageItem(key, JSON.stringify(data));
+        } catch (e) {
+          // Silencioso
+        }
+      }
+
+      function getCloudUrl() {
+        return (getStorageItem(STORAGE_CLOUD_URL, "") || "").trim();
+      }
+
+      function setCloudStatus(state, text) {
+        const el = document.getElementById("cloudStatus");
+        if (!el) return;
+        el.className = "cloud-status" + (state ? " " + state : "");
+        el.textContent = text;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2700);
+      }
+
+      /* Sincronização Cloud via fetch() */
+      async function cloudPull(silent) {
+        const url = getCloudUrl();
+        if (!url) {
+          setCloudStatus("", "⚙️ Configurar Cloud");
+          return;
+        }
+        setCloudStatus("syncing", "⏳ A sincronizar...");
+        try {
+          const res = await fetch(url, { method: "GET", cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data && Array.isArray(data.registos)) {
+            records = dedupeRecords(data.registos.filter(hasContent).map(normalizeRecord));
+            saveJson(STORAGE_RECORDS, records);
+            renderAll();
+            setCloudStatus("ok", "☁️ Sincronizado");
+            const semData = records.filter(r => !isIsoDate(r.data)).length;
+            if (semData > 0) showToast("Atenção: " + semData + " registo(s) da cloud sem data válida.");
+            else if (!silent) showToast("Dados atualizados da cloud (" + records.length + " registos).");
+          } else {
+            setCloudStatus("ok", "☁️ Sincronizado");
+            if (!silent) showToast("Ligado à cloud (sem novos registos).");
+          }
+        } catch (err) {
+          setCloudStatus("err", "⚠️ Offline");
+          if (!silent) showToast("Sem ligação à cloud — a usar cópia offline.");
+        }
+      }
+
+      async function cloudPush() {
+        const url = getCloudUrl();
+        if (!url) {
+          setCloudStatus("", "⚙️ Configurar Cloud");
+          return;
+        }
+        setCloudStatus("syncing", "⏳ A sincronizar...");
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ registos: records.map(toCloudRecord) })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          setCloudStatus("ok", "☁️ Sincronizado");
+        } catch (err) {
+          setCloudStatus("err", "⚠️ Offline");
+          showToast("Guardado localmente (erro ao enviar para a cloud).");
+        }
+      }
+
+      /* Importação: conversão dos valores vindos do Google Sheets */
+      const SHEET_TZ = "Europe/Lisbon";
+      const CAMPOS = [
+        "id", "data", "descricao", "situacao", "tipoHorario", "servico", "localInicio", "localFim",
+        "linha", "turno", "frota", "parts", "cargaHoraria", "horarioEscala", "noturnas", "extras50",
+        "extras100", "horasGreve", "horasDescanso", "difDetalhe", "transpExtra", "medicamentos", "obs",
+        "totalHoras", "p1i", "p1f", "p2i", "p2f", "p3i", "p3f", "p4i", "p4f"
+      ];
+
+      function simplify(txt) {
+        return String(txt).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      }
+
+      const CAMPO_POR_COLUNA = {};
+      CAMPOS.forEach(c => { CAMPO_POR_COLUNA[c.toLowerCase()] = c; });
+
+      function mapColumns(row) {
+        const out = {};
+        Object.keys(row).forEach(k => {
+          const campo = CAMPO_POR_COLUNA[simplify(k).replace(/[\s_]/g, "")] || k;
+          if (campo === k || !(campo in row)) out[campo] = row[k];
+        });
+        return out;
+      }
+
+      function hasContent(row) {
+        return !!row && typeof row === "object" &&
+          Object.values(row).some(v => v !== null && v !== undefined && String(v).trim() !== "");
+      }
+
+      function isIsoDate(v) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+        const d = new Date(v + "T00:00:00Z");
+        return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+      }
+
+      function lisbonParts(date) {
+        const out = {};
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: SHEET_TZ, hourCycle: "h23",
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
+        }).formatToParts(date).forEach(p => { out[p.type] = p.value; });
+        return out;
+      }
+
+      function parseSheetDate(v) {
+        const txt = String(v === null || v === undefined ? "" : v).trim();
+        if (isIsoDate(txt)) return txt;
+        const pad = n => String(n).padStart(2, "0");
+        let m = txt.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+        if (m) return m[1] + "-" + pad(m[2]) + "-" + pad(m[3]);
+        m = txt.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+        if (m) return m[3] + "-" + pad(m[2]) + "-" + pad(m[1]);
+        if (/^\d{4}-\d{2}-\d{2}[T ]/.test(txt) || /GMT/.test(txt)) {
+          const d = new Date(txt);
+          if (!isNaN(d.getTime())) {
+            const p = lisbonParts(d);
+            return p.year + "-" + p.month + "-" + p.day;
+          }
+        }
+        return txt;
+      }
+
+      function parseSheetTime(v) {
+        if (v === null || v === undefined || v === "") return "";
+        if (typeof v === "number") return v >= 0 && v < 1 ? minToTime(v * 1440) : "";
+        const txt = String(v).trim();
+        if (/^\d{4}-\d{2}-\d{2}T.*Z$/.test(txt)) {
+          const d = new Date(txt);
+          if (isNaN(d.getTime())) return "";
+          const p = lisbonParts(d);
+          return minToTime((Number(p.hour) * 60 + Number(p.minute) + Number(p.second) / 60) % 1440);
+        }
+        const m = txt.match(/(?:^|\s|T)(\d{1,2}):(\d{2})(?!\d)/);
+        return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? m[1].padStart(2, "0") + ":" + m[2] : "";
+      }
+
+      function parseSheetNumber(v) {
+        return Number(typeof v === "string" ? v.replace(",", ".") : v) || 0;
+      }
+
+      function parseParts(v) {
+        if (typeof v === "string") {
+          try { v = JSON.parse(v); } catch (e) { return []; }
+        }
+        return Array.isArray(v) ? v.filter(p => p && typeof p === "object") : [];
+      }
+
+      function normalizeRecord(row, idx) {
+        const r = mapColumns(row);
+        const orig = parseParts(r.parts);
+        const temColunas = ["p1i", "p1f", "p2i", "p2f"].some(c => parseSheetTime(r[c]));
+        const split = (campo, i) => (String(r[campo] || "").split("/")[i] || "").trim();
+        const parts = [];
+        for (let i = 0; i < 4; i++) {
+          const base = orig[i] || {};
+          const cIni = "p" + (i + 1) + "i";
+          const cFim = "p" + (i + 1) + "f";
+          const usaColunas = temColunas && (cIni in r || cFim in r);
+          const part = Object.assign({}, base, {
+            linha: String(base.linha || split("linha", i)),
+            turno: String(base.turno || split("turno", i)),
+            frota: String(base.frota || split("frota", i)),
+            ini: parseSheetTime(usaColunas ? r[cIni] : base.ini),
+            fim: parseSheetTime(usaColunas ? r[cFim] : base.fim)
+          });
+          if (Object.values(part).some(Boolean)) parts.push(part);
+          delete r[cIni];
+          delete r[cFim];
+        }
+        const rec = Object.assign({}, r, {
+          id: String(r.id || ("cloud-" + Date.now() + "-" + idx)),
+          data: parseSheetDate(r.data),
+          situacao: String(r.situacao || "").trim() || "Trabalho",
+          tipoHorario: r.tipoHorario || "Dias Úteis",
+          servico: String(r.servico || "").trim(),
+          localInicio: r.localInicio || "",
+          localFim: r.localFim || "",
+          parts,
+          noturnas: parseSheetTime(r.noturnas) || "00:00",
+          extras50: parseSheetTime(r.extras50) || "00:00",
+          extras100: parseSheetTime(r.extras100) || "00:00",
+          difDetalhe: parseSheetNumber(r.difDetalhe),
+          transpExtra: parseSheetNumber(r.transpExtra),
+          medicamentos: parseSheetNumber(r.medicamentos),
+          obs: r.obs || ""
+        });
+        ["cargaHoraria", "horarioEscala", "horasGreve", "horasDescanso"].forEach(c => {
+          if (c in rec) rec[c] = parseSheetTime(rec[c]);
+        });
+        return withTotalHoras(rec);
+      }
+
+      function withTotalHoras(r) {
+        r.totalHoras = minToTime(calcRecordMinutes(r));
+        return r;
+      }
+
+      function dedupeRecords(list) {
+        const map = new Map();
+        list.forEach((r, i) => {
+          const key = r.data ? r.data + "|" + r.servico.toLowerCase() : "sem-data|" + i;
+          const prev = map.get(key);
+          const perdeHoras = prev && prev.situacao === r.situacao &&
+            timeToMin(prev.totalHoras) > 0 && timeToMin(r.totalHoras) === 0;
+          if (!perdeHoras) map.set(key, r);
+        });
+        return Array.from(map.values());
+      }
+
+      function toCloudRecord(r) {
+        const out = Object.assign({}, r);
+        for (let i = 0; i < 4; i++) {
+          const p = (r.parts || [])[i] || {};
+          out["p" + (i + 1) + "i"] = p.ini || "";
+          out["p" + (i + 1) + "f"] = p.fim || "";
+        }
+        return out;
+      }
+
+      /* Cálculos de tempo e moeda */
+      function timeToMin(t) {
+        if (!t || typeof t !== "string" || !t.includes(":")) return 0;
+        const p = t.split(":");
+        const h = parseInt(p[0], 10);
+        const m = parseInt(p[1], 10);
+        if (isNaN(h) || isNaN(m)) return 0;
+        return h * 60 + m;
+      }
+
+      function minToTime(min) {
+        const total = Math.max(0, Math.round(min || 0));
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+      }
+
+      function fmtEur(val) {
+        const num = Number(val) || 0;
+        return num.toFixed(2).replace(".", ",") + " €";
+      }
+
+      function isAusencia(situacao) {
+        return /^(folga|ferias|falta|baixa|greve|descanso|dispensa|aniversario|tolerancia)/.test(simplify(situacao || ""));
+      }
+
+      function calcRecordMinutes(r) {
+        if (!r || !Array.isArray(r.parts)) return 0;
+        let total = 0;
+        for (let i = 0; i < r.parts.length; i++) {
+          const p = r.parts[i];
+          if (p && p.ini && p.fim) {
+            let diff = timeToMin(p.fim) - timeToMin(p.ini);
+            if (diff < 0) diff += 1440;
+            total += diff;
+          }
+        }
+        return total;
+      }
+
+      function getFirstStartMin(r) {
+        if (!r || !Array.isArray(r.parts)) return null;
+        const p = r.parts.find(x => x && x.ini);
+        return p ? timeToMin(p.ini) : null;
+      }
+
+      function getLastEndMin(r) {
+        if (!r || !Array.isArray(r.parts)) return null;
+        for (let i = r.parts.length - 1; i >= 0; i--) {
+          if (r.parts[i] && r.parts[i].fim) return timeToMin(r.parts[i].fim);
+        }
+        return null;
+      }
+
+      function getSelectedMonth() {
+        const el = document.getElementById("monthSelect");
+        return (el && el.value) ? el.value : getMesAtualIso();
+      }
+
+      function getMonthRecords() {
+        const m = getSelectedMonth();
+        return records
+          .filter(r => r.data && r.data.startsWith(m))
+          .sort((a, b) => a.data.localeCompare(b.data));
+      }
+
+      function computeRestMap(list) {
+        const map = {};
+        if (!list.length) return map;
+
+        const firstDate = list[0].data;
+        let prev = records
+          .filter(r => r.data && r.data < firstDate && timeToMin(r.totalHoras) > 0)
+          .sort((a, b) => b.data.localeCompare(a.data))[0] || null;
+
+        for (let i = 0; i < list.length; i++) {
+          const cur = list[i];
+          if (timeToMin(cur.totalHoras) > 0) {
+            if (prev) {
+              const endPrev = getLastEndMin(prev);
+              const startCur = getFirstStartMin(cur);
+              if (endPrev !== null && startCur !== null) {
+                const d1 = new Date(prev.data + "T00:00:00").getTime();
+                const d2 = new Date(cur.data + "T00:00:00").getTime();
+                const dayDiff = Math.round((d2 - d1) / 86400000);
+                if (dayDiff >= 0) {
+                  map[cur.id] = (dayDiff * 1440) + startCur - endPrev;
+                }
+              }
+            }
+            prev = cur;
+          } else {
+            map[cur.id] = 1440;
+          }
+        }
+        return map;
+      }
+
+      /* Relógio e Datas */
+      function updateClock() {
+        const now = new Date();
+        const tEl = document.getElementById("clockTime");
+        const dEl = document.getElementById("clockDate");
+        if (tEl) tEl.textContent = now.toLocaleTimeString("pt-PT");
+        if (dEl) dEl.textContent = now.toLocaleDateString("pt-PT", {
+          weekday: "short", day: "2-digit", month: "2-digit", year: "numeric"
+        });
+      }
+
+      function getHojeIso() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function getMesAtualIso() {
+        return getHojeIso().slice(0, 7);
+      }
+
+      /* Tabs */
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach(p => {
+          p.classList.toggle("active", p.id === "tab-" + tabName);
+        });
+        if (tabName === "dashboard") drawChart(getMonthRecords());
+      }
+
+      /* Renderização geral */
+      function renderAll() {
+        const list = getMonthRecords();
+        const restMap = computeRestMap(list);
+
+        let diasTrab = 0, diasFolga = 0, diasFeriasMes = 0;
+        let totalMin = 0, totalNotMin = 0, total50Min = 0, total100Min = 0;
+        let totalDif = 0, totalTransp = 0, totalMed = 0;
+        let restSum = 0, restCount = 0, restAlerts = 0;
+
+        list.forEach(r => {
+          const mins = timeToMin(r.totalHoras);
+          totalMin += mins;
+          if (r.situacao === "Trabalho") {
+            diasTrab++;
+            total50Min += timeToMin(r.extras50);
+            if (restMap[r.id] !== undefined) {
+              restSum += restMap[r.id];
+              restCount++;
+              if (restMap[r.id] < 660) restAlerts++;
+            }
+          } else if (r.situacao === "Folga") {
+            diasFolga++;
+          } else if (r.situacao === "Férias") {
+            diasFeriasMes++;
+          }
+
+          totalNotMin += timeToMin(r.noturnas);
+          total100Min += timeToMin(r.extras100);
+          totalDif += Number(r.difDetalhe) || 0;
+          totalTransp += Number(r.transpExtra) || 0;
+          totalMed += Number(r.medicamentos) || 0;
+        });
+
+        const totalFerias2027 = records.filter(r => r.situacao === "Férias" && r.data.startsWith("2027-")).length;
+        const saldoFerias = Math.max(0, 22 - totalFerias2027);
+
+        const valRef = diasTrab * SALARIO.subRefeicaoDia;
+        const val50 = (total50Min / 60) * SALARIO.valorHora * 0.5;
+        const val100 = (total100Min / 60) * SALARIO.valorHora * 1.0;
+        const valNot = (totalNotMin / 60) * SALARIO.valorHora * 0.25;
+        const valComp = Number(SALARIO.complemento) || 0;
+        const valPremios = Number(SALARIO.premios) || 0;
+        const valAbonoFalhas = Number(SALARIO.abonoFalhas) || 0;
+        const totalBruto = SALARIO.base + valComp + SALARIO.agenteUnico + SALARIO.diuturnidade + valPremios + valAbonoFalhas + totalDif + totalTransp + totalMed + valRef + val50 + val100 + valNot;
+        const baseDesc = totalBruto - valRef;
+        const valSS = baseDesc * SALARIO.taxaSS;
+        const valIRS = baseDesc * SALARIO.taxaIRS;
+        const totalLiquido = totalBruto - valSS - valIRS;
+
+        document.getElementById("kpiDias").textContent = String(diasTrab);
+        document.getElementById("kpiDiasSub").textContent = diasFolga + " folgas / " + diasFeriasMes + " férias";
+        document.getElementById("kpiHoras").textContent = minToTime(totalMin);
+        document.getElementById("kpiNoturnas").textContent = "Noturnas: " + minToTime(totalNotMin);
+        document.getElementById("kpiExtras").textContent = minToTime(total50Min + total100Min);
+        document.getElementById("kpiExtrasSub").textContent = "50%: " + minToTime(total50Min) + " | 100%: " + minToTime(total100Min);
+
+        const descEl = document.getElementById("kpiDescanso");
+        const descCard = document.getElementById("kpiDescansoCard");
+        descEl.textContent = restCount > 0 ? minToTime(restSum / restCount) : "--:--";
+        document.getElementById("kpiDescansoSub").textContent = restAlerts + " alerta(s) (<11h)";
+        descCard.classList.toggle("red", restAlerts > 0);
+
+        document.getElementById("kpiFerias").textContent = saldoFerias + " d";
+        document.getElementById("kpiFeriasSub").textContent = totalFerias2027 + " dias gozados";
+        document.getElementById("kpiLiquido").textContent = fmtEur(totalLiquido);
+        document.getElementById("kpiBruto").textContent = "Bruto: " + fmtEur(totalBruto);
+
+        document.getElementById("sumRefeicao").textContent = fmtEur(valRef);
+        document.getElementById("sumNoturno").textContent = fmtEur(valNot);
+        document.getElementById("sumOutros").textContent = fmtEur(totalDif + totalTransp + totalMed);
+        document.getElementById("sumDescontos").textContent = "-" + fmtEur(valSS + valIRS);
+
+        document.getElementById("fpBase").textContent = fmtEur(SALARIO.base);
+        document.getElementById("fpComp").textContent = fmtEur(valComp);
+        document.getElementById("fpAgente").textContent = fmtEur(SALARIO.agenteUnico);
+        document.getElementById("fpDiut").textContent = fmtEur(SALARIO.diuturnidade);
+        document.getElementById("fpPremios").textContent = fmtEur(valPremios);
+        document.getElementById("fpAbonoFalhas").textContent = fmtEur(valAbonoFalhas);
+        document.getElementById("fpDif").textContent = fmtEur(totalDif);
+        document.getElementById("fpTransp").textContent = fmtEur(totalTransp);
+        document.getElementById("fpMed").textContent = fmtEur(totalMed);
+        document.getElementById("fpDiasRef").textContent = String(diasTrab);
+        document.getElementById("fpRefDia").textContent = SALARIO.subRefeicaoDia.toFixed(2).replace(".", ",");
+        document.getElementById("fpRef").textContent = fmtEur(valRef);
+        document.getElementById("fpH50").textContent = minToTime(total50Min);
+        document.getElementById("fpV50").textContent = fmtEur(val50);
+        document.getElementById("fpH100").textContent = minToTime(total100Min);
+        document.getElementById("fpV100").textContent = fmtEur(val100);
+        document.getElementById("fpHNot").textContent = minToTime(totalNotMin);
+        document.getElementById("fpVNot").textContent = fmtEur(valNot);
+        document.getElementById("fpBruto").textContent = fmtEur(totalBruto);
+        document.getElementById("fpTaxaSS").textContent = (SALARIO.taxaSS * 100).toFixed(1).replace(".", ",");
+        document.getElementById("fpSS").textContent = "-" + fmtEur(valSS);
+        document.getElementById("fpTaxaIRS").textContent = (SALARIO.taxaIRS * 100).toFixed(2).replace(".", ",");
+        document.getElementById("fpIRS").textContent = "-" + fmtEur(valIRS);
+        document.getElementById("fpLiquido").textContent = fmtEur(totalLiquido);
+
+        document.getElementById("feriasGozados").textContent = totalFerias2027 + " dias";
+        document.getElementById("feriasSaldo").textContent = saldoFerias + " dias";
+
+        renderHistorico(list, restMap);
+        renderSenhas();
+        drawChart(list);
+      }
+
+      /* Gráfico Canvas HTML5 */
+      function drawChart(list) {
+        const canvas = document.getElementById("hoursChart");
+        if (!canvas || !canvas.getContext) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(180, Math.floor(rect.height));
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 38, padR = 14, padT = 18, padB = 28;
+        const cw = w - padL - padR;
+        const ch = h - padT - padB;
+        const maxH = 11;
+
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let hr = 0; hr <= 10; hr += 2) {
+          const y = padT + ch - (hr / maxH) * ch;
+          ctx.strokeStyle = "rgba(138,160,194,0.16)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = "#8aa0c2";
+          ctx.fillText(hr + "h", padL - 6, y);
+        }
+
+        const yRef = padT + ch - (7.5 / maxH) * ch;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(padL, yRef);
+        ctx.lineTo(w - padR, yRef);
+        ctx.stroke();
+        ctx.restore();
+
+        const workDays = list.filter(r => r.situacao === "Trabalho" || timeToMin(r.totalHoras) > 0);
+        if (workDays.length === 0) {
+          ctx.fillStyle = "#8aa0c2";
+          ctx.textAlign = "center";
+          ctx.font = "13px sans-serif";
+          ctx.fillText("Sem dias trabalhados neste mês.", w / 2, h / 2);
+          return;
+        }
+
+        const step = cw / workDays.length;
+        const barW = Math.min(44, Math.max(12, step * 0.56));
+
+        ctx.textAlign = "center";
+        workDays.forEach((r, idx) => {
+          const hrs = Math.min(maxH, timeToMin(r.totalHoras) / 60);
+          const bh = (hrs / maxH) * ch;
+          const x = padL + idx * step + (step - barW) / 2;
+          const y = padT + ch - bh;
+
+          ctx.fillStyle = hrs > 7.5 ? "#f59e0b" : "#0ea5e9";
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, y, barW, bh, [5, 5, 0, 0]);
+          else ctx.rect(x, y, barW, bh);
+          ctx.fill();
+
+          ctx.fillStyle = "#e8f0fe";
+          ctx.font = "10px sans-serif";
+          ctx.fillText(r.data.slice(8, 10), x + barW / 2, h - 12);
+        });
+      }
+
+      /* Histórico pesquisável */
+      function renderHistorico(list, restMap) {
+        const tbody = document.getElementById("historicoBody");
+        if (!tbody) return;
+        const q = (document.getElementById("histSearch").value || "").trim().toLowerCase();
+        const filtered = list.filter(r => {
+          if (!q) return true;
+          const hay = [
+            r.data, r.situacao, r.servico, r.localInicio, r.localFim, r.obs,
+            ...(r.parts || []).map(p => (p.linha || "") + " " + (p.turno || "") + " " + (p.frota || ""))
+          ].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Sem registos encontrados para este mês.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(r => {
+          const lt = (r.parts || []).map(p => "L" + (p.linha || "?") + (p.turno ? "/T" + p.turno : "")).join(", ");
+          const horarios = (r.parts || []).filter(p => p.ini || p.fim).map(p => (p.ini || "--") + "-" + (p.fim || "--")).join(" · ");
+
+          let restHtml = "-";
+          if (restMap[r.id] !== undefined) {
+            const rm = restMap[r.id];
+            const cls = rm < 660 ? "badge-alert" : "badge-ok";
+            restHtml = '<span class="badge ' + cls + '">' + minToTime(rm) + (rm < 660 ? " ⚠️" : "") + "</span>";
+          }
+
+          return "<tr>" +
+            "<td><strong>" + r.data.split("-").reverse().join("/") + "</strong></td>" +
+            '<td><span class="badge badge-sit">' + r.situacao + "</span></td>" +
+            "<td>" + (r.servico ? "<strong>" + r.servico + "</strong>" : "-") + "</td>" +
+            "<td>" + (lt ? '<span class="badge badge-line">' + lt + "</span>" : "-") + "</td>" +
+            "<td>" + (horarios || "-") + "</td>" +
+            "<td><strong>" + r.totalHoras + "</strong></td>" +
+            "<td>" + restHtml + "</td>" +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-edit="' + r.id + '">Editar</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del="' + r.id + '">Apagar</button>' +
+            "</td>" +
+          "</tr>";
+        }).join("");
+      }
+
+      /* Senhas */
+      function renderSenhas() {
+        const tbody = document.getElementById("senhasBody");
+        if (!tbody) return;
+        if (senhas.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Sem movimentos de senhas registados.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = senhas.map(s =>
+          "<tr>" +
+            "<td>" + s.data.split("-").reverse().join("/") + "</td>" +
+            "<td><strong>" + s.tipo + "</strong></td>" +
+            "<td>" + (s.ini || "-") + "</td>" +
+            "<td>" + (s.fim || "-") + "</td>" +
+            "<td>" + s.qtd + "</td>" +
+            "<td>" + (s.colega || "-") + "</td>" +
+            "<td>" + fmtEur(s.valor) + "</td>" +
+            '<td><button type="button" class="btn btn-danger btn-sm" data-del-senha="' + s.id + '">Apagar</button></td>' +
+          "</tr>"
+        ).join("");
+      }
+
+      /* Formulário */
+      function updateDiaSemana() {
+        const dVal = document.getElementById("fData").value;
+        const el = document.getElementById("fDiaSemana");
+        if (!dVal || !el) return;
+        const d = new Date(dVal + "T00:00:00");
+        if (isNaN(d.getTime())) { el.value = ""; return; }
+        const dias = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+        el.value = dias[d.getDay()];
+      }
+
+      function updateFormHoras() {
+        let total = 0;
+        for (let i = 1; i <= 4; i++) {
+          const ini = document.getElementById("p" + i + "Ini").value;
+          const fim = document.getElementById("p" + i + "Fim").value;
+          if (ini && fim) {
+            let diff = timeToMin(fim) - timeToMin(ini);
+            if (diff < 0) diff += 1440;
+            total += diff;
+          }
+        }
+        const hEl = document.getElementById("fHorasTrab");
+        if (hEl) hEl.value = minToTime(total);
+
+        const cargaVal = document.getElementById("fCargaHoraria").value;
+        const escalaVal = document.getElementById("fHorarioEscala").value;
+        const cargaMin = cargaVal ? timeToMin(cargaVal) : 0;      // Carga horária do serviço feito
+        const escalaBaseMin = escalaVal ? timeToMin(escalaVal) : 0; // Duração do serviço na V1.6
+
+        const isFeriado = document.getElementById("fDescricao").value === "Feriado";
+
+        // 1. Horas Extras (sempre que o tempo trabalhado > Carga Horária)
+        const extraMin = (cargaMin > 0 && total > cargaMin) ? (total - cargaMin) : 0;
+
+        if (isFeriado) {
+          document.getElementById("fExtras50").value = "00:00";
+          document.getElementById("fExtras100").value = minToTime(extraMin);
+        } else {
+          document.getElementById("fExtras50").value = minToTime(extraMin);
+          document.getElementById("fExtras100").value = "00:00";
+        }
+
+        // 2. Diferença de Detalhes (sempre que Carga Horária > Escala Base V1.6)
+        let difDetalheMin = 0;
+        if (cargaMin > 0 && escalaBaseMin > 0 && cargaMin > escalaBaseMin) {
+          difDetalheMin = cargaMin - escalaBaseMin;
+        }
+        const multDif = isFeriado ? 1.0 : 0.5;
+        const difDetalheEur = (difDetalheMin / 60) * SALARIO.valorHora * multDif;
+        document.getElementById("fDifDetalhe").value = difDetalheEur.toFixed(2);
+      }
+
+      function clearForm() {
+        document.getElementById("editId").value = "";
+        document.getElementById("formTitle").textContent = "Registo Diário de Serviço";
+        document.getElementById("fData").value = getHojeIso();
+        updateDiaSemana();
+        document.getElementById("fDescricao").value = "Trabalho";
+        document.getElementById("fSituacao").value = "Trabalho";
+        document.getElementById("fTipoHorario").value = "Dias Úteis";
+        document.getElementById("fServico").value = "";
+        document.getElementById("fLocalInicio").value = "";
+        document.getElementById("fLocalFim").value = "";
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById("p" + i + "Linha").value = "";
+          document.getElementById("p" + i + "Turno").value = "";
+          document.getElementById("p" + i + "Frota").value = "";
+          document.getElementById("p" + i + "Ini").value = "";
+          document.getElementById("p" + i + "Fim").value = "";
+          document.getElementById("p" + i + "LocalIni").value = "";
+          document.getElementById("p" + i + "LocalFim").value = "";
+        }
+        document.getElementById("fHorasTrab").value = "00:00";
+        document.getElementById("fCargaHoraria").value = "07:30";
+        document.getElementById("fHorarioEscala").value = "00:00";
+        document.getElementById("fNoturnas").value = "00:00";
+        document.getElementById("fExtras50").value = "00:00";
+        document.getElementById("fExtras100").value = "00:00";
+        document.getElementById("fHorasGreve").value = "00:00";
+        document.getElementById("fHorasDescanso").value = "00:00";
+        document.getElementById("fDifDetalhe").value = "0";
+        document.getElementById("fTranspExtra").value = "0";
+        document.getElementById("fMedicamentos").value = "0";
+        document.getElementById("fObs").value = "";
+      }
+
+      function applyTurnoN4(num, tipo) {
+        const key = String(num || "").trim();
+        const horario = tipo || document.getElementById("fTipoHorario").value || "Dias Úteis";
+        const db = TURNOS_N4_DB[horario] || TURNOS_N4_DB["Dias Úteis"];
+        const t = db[key] || TURNOS_N4_DB["Dias Úteis"][key];
+        if (!t) {
+          showToast("Serviço " + key + " não encontrado no Grupo N4 (" + horario + ").");
+          return;
+        }
+        document.getElementById("fSituacao").value = "Trabalho";
+        document.getElementById("fTipoHorario").value = db[key] ? horario : "Dias Úteis";
+        document.getElementById("fServico").value = key;
+        document.getElementById("fLocalInicio").value = t.localIni;
+        document.getElementById("fLocalFim").value = t.localFim;
+        for (let i = 1; i <= 4; i++) {
+          const p = t.parts[i - 1];
+          document.getElementById("p" + i + "Linha").value = p ? p.linha : "";
+          document.getElementById("p" + i + "Turno").value = p ? p.turno : "";
+          document.getElementById("p" + i + "Ini").value = p ? p.ini : "";
+          document.getElementById("p" + i + "Fim").value = p ? p.fim : "";
+          document.getElementById("p" + i + "LocalIni").value = (p && i === 1) ? t.localIni : "";
+          document.getElementById("p" + i + "LocalFim").value = (p && i === t.parts.length) ? t.localFim : "";
+        }
+        updateFormHoras();
+        showToast("Serviço " + key + " preenchido automaticamente!");
+      }
+
+      function loadRecordToForm(id) {
+        const r = records.find(x => x.id === id);
+        if (!r) return;
+        clearForm();
+        document.getElementById("editId").value = r.id;
+        document.getElementById("formTitle").textContent = "Editar Registo (" + r.data.split("-").reverse().join("/") + ")";
+        document.getElementById("fData").value = r.data;
+        updateDiaSemana();
+        document.getElementById("fDescricao").value = r.descricao || "Trabalho";
+        document.getElementById("fSituacao").value = r.situacao;
+        document.getElementById("fTipoHorario").value = r.tipoHorario || "Dias Úteis";
+        document.getElementById("fServico").value = r.servico || "";
+        document.getElementById("fLocalInicio").value = r.localInicio || "";
+        document.getElementById("fLocalFim").value = r.localFim || "";
+        if (Array.isArray(r.parts)) {
+          for (let i = 0; i < Math.min(4, r.parts.length); i++) {
+            const p = r.parts[i];
+            document.getElementById("p" + (i + 1) + "Linha").value = p.linha || "";
+            document.getElementById("p" + (i + 1) + "Turno").value = p.turno || "";
+            document.getElementById("p" + (i + 1) + "Frota").value = p.frota || "";
+            document.getElementById("p" + (i + 1) + "Ini").value = p.ini || "";
+            document.getElementById("p" + (i + 1) + "Fim").value = p.fim || "";
+            document.getElementById("p" + (i + 1) + "LocalIni").value = p.localIni || "";
+            document.getElementById("p" + (i + 1) + "LocalFim").value = p.localFim || "";
+          }
+        }
+        document.getElementById("fCargaHoraria").value = r.cargaHoraria || "07:30";
+        document.getElementById("fHorarioEscala").value = r.horarioEscala || "00:00";
+        document.getElementById("fNoturnas").value = r.noturnas || "00:00";
+        document.getElementById("fExtras50").value = r.extras50 || "00:00";
+        document.getElementById("fExtras100").value = r.extras100 || "00:00";
+        document.getElementById("fHorasGreve").value = r.horasGreve || "00:00";
+        document.getElementById("fHorasDescanso").value = r.horasDescanso || "00:00";
+        document.getElementById("fDifDetalhe").value = r.difDetalhe || 0;
+        document.getElementById("fTranspExtra").value = r.transpExtra || 0;
+        document.getElementById("fMedicamentos").value = r.medicamentos || 0;
+        document.getElementById("fObs").value = r.obs || "";
+        updateFormHoras();
+        switchTab("registo");
+      }
+
+      /* Exportar CSV */
+      function exportCsv() {
+        const list = getMonthRecords();
+        const header = ["Data", "Situacao", "Horario", "Servico", "LocalInicio", "LocalFim", "Linhas", "Frota", "TotalHoras", "Noturnas", "Extras50", "Extras100", "DifDetalhe", "TranspExtra", "Medicamentos", "Observacoes"];
+        const rows = list.map(r => {
+          const linhas = (r.parts || []).map(p => p.linha).filter(Boolean).join("/");
+          const frotas = (r.parts || []).map(p => p.frota).filter(Boolean).join("/");
+          return [
+            r.data, r.situacao, r.tipoHorario || "", r.servico || "",
+            r.localInicio || "", r.localFim || "", linhas, frotas,
+            r.totalHoras, r.noturnas || "00:00", r.extras50 || "00:00", r.extras100 || "00:00",
+            r.difDetalhe || 0, r.transpExtra || 0, r.medicamentos || 0,
+            '"' + String(r.obs || "").replace(/"/g, '""') + '"'
+          ].join(";");
+        });
+        const csv = "\uFEFF" + [header.join(";"), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "STCP_JorgeNunes_12086_" + getSelectedMonth() + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("CSV exportado com sucesso!");
+      }
+
+      /* Modal Turnos N4 */
+      function renderTurnosModal(filter) {
+        const tbody = document.getElementById("turnosListBody");
+        if (!tbody) return;
+        const tipo = document.getElementById("modalTipoHorario").value || "Dias Úteis";
+        const db = TURNOS_N4_DB[tipo] || {};
+        const q = String(filter || "").trim().toLowerCase();
+        const entries = Object.entries(db).filter(([num, t]) => {
+          if (!q) return true;
+          if (num.toLowerCase().includes(q)) return true;
+          return t.parts.some(p => p.linha.toLowerCase().includes(q));
+        });
+
+        if (entries.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhum turno encontrado.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = entries.map(([num, t]) => {
+          const p1 = t.parts[0] ? ("L" + t.parts[0].linha + " T" + t.parts[0].turno + " (" + t.parts[0].ini + "-" + t.parts[0].fim + ")") : "-";
+          const p2 = t.parts[1] ? ("L" + t.parts[1].linha + " T" + t.parts[1].turno + " (" + t.parts[1].ini + "-" + t.parts[1].fim + ")") : "-";
+          return "<tr>" +
+            "<td><strong>" + num + "</strong></td>" +
+            "<td>" + p1 + "</td>" +
+            "<td>" + p2 + "</td>" +
+            "<td>" + t.total + "</td>" +
+            '<td><button type="button" class="btn btn-primary btn-sm" data-pick-turno="' + num + '">Usar</button></td>' +
+          "</tr>";
+        }).join("");
+      }
+
+      /* Inicialização */
+      function init() {
+        const primeiroArranque = getStorageItem(STORAGE_RECORDS, null) === null;
+        records = (primeiroArranque ? DEFAULT_RECORDS : loadJson(STORAGE_RECORDS, []))
+          .filter(hasContent).map(normalizeRecord);
+        saveJson(STORAGE_RECORDS, records);
+        senhas = loadJson(STORAGE_SENHAS, []);
+
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        document.getElementById("monthSelect").value = getMesAtualIso();
+        document.getElementById("fData").value = getHojeIso();
+        const sDataEl = document.getElementById("sData");
+        if (sDataEl) sDataEl.value = getHojeIso();
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        document.getElementById("monthSelect").addEventListener("change", renderAll);
+        document.getElementById("histSearch").addEventListener("input", renderAll);
+        document.getElementById("btnDashNovo").addEventListener("click", () => { clearForm(); switchTab("registo"); });
+        document.getElementById("btnDashCsv").addEventListener("click", exportCsv);
+        document.getElementById("btnHistCsv").addEventListener("click", exportCsv);
+        document.getElementById("btnPrintFolha").addEventListener("click", () => window.print());
+        document.getElementById("btnLimparForm").addEventListener("click", clearForm);
+        document.getElementById("btnAutoFill").addEventListener("click", () => applyTurnoN4(document.getElementById("fServico").value));
+        document.getElementById("fData").addEventListener("change", updateDiaSemana);
+        document.getElementById("fCargaHoraria").addEventListener("change", updateFormHoras);
+        document.getElementById("fHorarioEscala").addEventListener("change", updateFormHoras);
+        document.getElementById("fTipoHorario").addEventListener("change", updateFormHoras);
+        document.getElementById("fDescricao").addEventListener("change", updateFormHoras);
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById("p" + i + "Ini").addEventListener("change", updateFormHoras);
+          document.getElementById("p" + i + "Fim").addEventListener("change", updateFormHoras);
+        }
+        updateDiaSemana();
+
+        const cloudModal = document.getElementById("cloudModal");
+        document.getElementById("btnCloudSync").addEventListener("click", () => {
+          document.getElementById("cloudUrlInput").value = getCloudUrl();
+          cloudModal.classList.add("open");
+        });
+        document.getElementById("btnCloseCloud").addEventListener("click", () => cloudModal.classList.remove("open"));
+        cloudModal.addEventListener("click", e => { if (e.target === cloudModal) cloudModal.classList.remove("open"); });
+        document.getElementById("btnSaveCloud").addEventListener("click", () => {
+          const url = document.getElementById("cloudUrlInput").value.trim();
+          setStorageItem(STORAGE_CLOUD_URL, url);
+          cloudModal.classList.remove("open");
+          if (url) {
+            cloudPull(false);
+          } else {
+            setCloudStatus("", "⚙️ Configurar Cloud");
+            showToast("URL da cloud removido.");
+          }
+        });
+
+        document.getElementById("btnClearCloud").addEventListener("click", () => {
+          setStorageItem(STORAGE_CLOUD_URL, "");
+          document.getElementById("cloudUrlInput").value = "";
+          setCloudStatus("", "⚙️ Configurar Cloud");
+          cloudModal.classList.remove("open");
+          showToast("Cloud desligada. A usar apenas localStorage.");
+        });
+
+        document.getElementById("btnQuickSync").addEventListener("click", () => {
+          if (!getCloudUrl()) {
+            document.getElementById("cloudUrlInput").value = "";
+            cloudModal.classList.add("open");
+            return;
+          }
+          cloudPull(false);
+        });
+
+        /* Guardar registo */
+        document.getElementById("serviceForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const editId = document.getElementById("editId").value;
+          const parts = [];
+          for (let i = 1; i <= 4; i++) {
+            const linha = document.getElementById("p" + i + "Linha").value.trim();
+            const turno = document.getElementById("p" + i + "Turno").value.trim();
+            const frota = document.getElementById("p" + i + "Frota").value.trim();
+            const ini = document.getElementById("p" + i + "Ini").value;
+            const fim = document.getElementById("p" + i + "Fim").value;
+            const localIni = document.getElementById("p" + i + "LocalIni").value.trim();
+            const localFim = document.getElementById("p" + i + "LocalFim").value.trim();
+            if (linha || turno || frota || ini || fim || localIni || localFim) {
+              parts.push({ linha, turno, frota, ini, fim, localIni, localFim });
+            }
+          }
+
+          const obj = withTotalHoras({
+            id: editId || ("rec-" + Date.now()),
+            data: document.getElementById("fData").value,
+            descricao: document.getElementById("fDescricao").value,
+            situacao: document.getElementById("fSituacao").value,
+            tipoHorario: document.getElementById("fTipoHorario").value,
+            servico: document.getElementById("fServico").value.trim(),
+            localInicio: document.getElementById("fLocalInicio").value.trim(),
+            localFim: document.getElementById("fLocalFim").value.trim(),
+            parts,
+            cargaHoraria: document.getElementById("fCargaHoraria").value || "07:30",
+            horarioEscala: document.getElementById("fHorarioEscala").value || "00:00",
+            noturnas: document.getElementById("fNoturnas").value || "00:00",
+            extras50: document.getElementById("fExtras50").value || "00:00",
+            extras100: document.getElementById("fExtras100").value || "00:00",
+            horasGreve: document.getElementById("fHorasGreve").value || "00:00",
+            horasDescanso: document.getElementById("fHorasDescanso").value || "00:00",
+            difDetalhe: parseFloat(document.getElementById("fDifDetalhe").value) || 0,
+            transpExtra: parseFloat(document.getElementById("fTranspExtra").value) || 0,
+            medicamentos: parseFloat(document.getElementById("fMedicamentos").value) || 0,
+            obs: document.getElementById("fObs").value.trim()
+          });
+
+          if (editId) {
+            const idx = records.findIndex(x => x.id === editId);
+            if (idx >= 0) records[idx] = obj;
+            showToast("Registo atualizado!");
+          } else {
+            records.push(obj);
+            showToast("Registo guardado!");
+          }
+          saveJson(STORAGE_RECORDS, records);
+          document.getElementById("monthSelect").value = obj.data.slice(0, 7);
+          clearForm();
+          renderAll();
+          switchTab("historico");
+          cloudPush();
+        });
+
+        /* Ações Histórico */
+        document.getElementById("historicoBody").addEventListener("click", function (e) {
+          const editBtn = e.target.closest("[data-edit]");
+          const delBtn = e.target.closest("[data-del]");
+          if (editBtn) {
+            loadRecordToForm(editBtn.getAttribute("data-edit"));
+          } else if (delBtn) {
+            const id = delBtn.getAttribute("data-del");
+            records = records.filter(x => x.id !== id);
+            saveJson(STORAGE_RECORDS, records);
+            renderAll();
+            showToast("Registo removido.");
+            cloudPush();
+          }
+        });
+
+        /* Senhas */
+        document.getElementById("senhasForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          senhas.unshift({
+            id: "s-" + Date.now(),
+            data: document.getElementById("sData").value,
+            tipo: document.getElementById("sTipo").value,
+            ini: document.getElementById("sIni").value.trim(),
+            fim: document.getElementById("sFim").value.trim(),
+            qtd: parseInt(document.getElementById("sQtd").value, 10) || 0,
+            colega: document.getElementById("sColega").value.trim(),
+            valor: parseFloat(document.getElementById("sValor").value) || 0
+          });
+          saveJson(STORAGE_SENHAS, senhas);
+          renderSenhas();
+          showToast("Movimento de senhas adicionado!");
+        });
+
+        document.getElementById("senhasBody").addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-del-senha]");
+          if (btn) {
+            const id = btn.getAttribute("data-del-senha");
+            senhas = senhas.filter(s => s.id !== id);
+            saveJson(STORAGE_SENHAS, senhas);
+            renderSenhas();
+          }
+        });
+
+        /* Modal Turnos N4 */
+        const modal = document.getElementById("turnosModal");
+        document.getElementById("btnOpenTurnos").addEventListener("click", () => {
+          document.getElementById("modalTipoHorario").value = document.getElementById("fTipoHorario").value;
+          document.getElementById("searchTurno").value = "";
+          renderTurnosModal("");
+          modal.classList.add("open");
+        });
+        document.getElementById("btnCloseModal").addEventListener("click", () => modal.classList.remove("open"));
+        modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+        document.getElementById("modalTipoHorario").addEventListener("change", () => renderTurnosModal(document.getElementById("searchTurno").value));
+        document.getElementById("searchTurno").addEventListener("input", e => renderTurnosModal(e.target.value));
+        document.getElementById("turnosListBody").addEventListener("click", e => {
+          const btn = e.target.closest("[data-pick-turno]");
+          if (btn) {
+            applyTurnoN4(btn.getAttribute("data-pick-turno"), document.getElementById("modalTipoHorario").value);
+            modal.classList.remove("open");
+          }
+        });
+
+        window.addEventListener("resize", () => drawChart(getMonthRecords()));
+        renderAll();
+
+        if (getCloudUrl()) {
+          cloudPull(true);
+        } else {
+          setCloudStatus("", "⚙️ Configurar Cloud");
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+
+      function initSalarioConfig() {
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        setVal("cfgBase", SALARIO.base);
+        setVal("cfgComp", SALARIO.complemento || 0);
+        setVal("cfgAgente", SALARIO.agenteUnico);
+        setVal("cfgDiut", SALARIO.diuturnidade);
+        setVal("cfgPremios", SALARIO.premios || 0);
+        setVal("cfgAbonoFalhas", SALARIO.abonoFalhas || 0);
+        setVal("cfgRefeicao", SALARIO.subRefeicaoDia);
+        setVal("cfgSS", (SALARIO.taxaSS * 100).toFixed(1));
+        setVal("cfgIRS", (SALARIO.taxaIRS * 100).toFixed(2));
+
+        const btn = document.getElementById("btnSaveSalario");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            const novo = {
+              base: parseFloat(document.getElementById("cfgBase").value) || 0,
+              complemento: parseFloat(document.getElementById("cfgComp").value) || 0,
+              agenteUnico: parseFloat(document.getElementById("cfgAgente").value) || 0,
+              diuturnidade: parseFloat(document.getElementById("cfgDiut").value) || 0,
+              premios: parseFloat(document.getElementById("cfgPremios").value) || 0,
+              abonoFalhas: parseFloat(document.getElementById("cfgAbonoFalhas").value) || 0,
+              subRefeicaoDia: parseFloat(document.getElementById("cfgRefeicao").value) || 0,
+              taxaSS: (parseFloat(document.getElementById("cfgSS").value) || 0) / 100,
+              taxaIRS: (parseFloat(document.getElementById("cfgIRS").value) || 0) / 100
+            };
+            Object.assign(SALARIO, novo);
+            SALARIO.valorHora = SALARIO.base / 173;
+            localStorage.setItem("stcp_salario", JSON.stringify(novo));
+            if (typeof renderAll === "function") renderAll();
+            else location.reload();
+          });
+        }
+      }
+      initSalarioConfig();
+    })();
+  </script>
+</body>
+</html>
